@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="description" content="Centralized academic workload management, smart prioritization, calendar, and productivity analytics for college students." />
+  <title>ScholarFlow</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/lucide.min.js"></script>
+  <script src="vendor/chart.umd.js"></script>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite" class="fixed left-4 right-4 sm:left-auto z-[100] flex flex-col gap-2.5 sm:w-96 pointer-events-none"></div>
+
+  <!-- =====================================================================
+       1. LANDING PAGE VIEW
+  ====================================================================== -->
+  <div id="landing-view" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-brand-50/70 via-white to-lavender-50/40 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+    <!-- Top Navbar -->
+    <header class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-md shadow-brand-600/20">
+          <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+        </div>
+        <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white">ScholarFlow</span>
+      </div>
+
+      <div class="flex items-center gap-1 sm:gap-3">
+        <button onclick="toggleTheme()" aria-label="Toggle color theme" class="p-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">
+          <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+          <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+        </button>
+        <button onclick="enterWorkspace('dashboard')" class="px-3 sm:px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm shadow-sm transition flex items-center gap-1.5 sm:gap-2">
+          <span class="whitespace-nowrap"><span class="hidden sm:inline">Open </span>Workspace</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
+      <div class="grid lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-6 space-y-6 text-center lg:text-left">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-100/80 dark:bg-brand-900/40 text-brand-700 dark:text-brand-300 text-xs font-semibold tracking-wide">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Built for College Students • No Sign-Up Required</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl text-slate-900 dark:text-white leading-tight tracking-tight">
+            Master Your Semester Without the <span class="text-brand-600 dark:text-brand-400">Deadline Panic.</span>
+          </h1>
+
+          <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+            Centralize your assignments, quizzes, exams, and group projects in one calm, intelligent workspace. Get rule-based guidance on what to tackle first and track steady progress across all your courses.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5 pt-2">
+            <button onclick="enterWorkspace('dashboard')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-sm shadow-lg shadow-brand-600/25 transition flex items-center justify-center gap-2">
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+              <span>Launch Student Dashboard</span>
+            </button>
+            <button onclick="enterWorkspace('tasks')" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="check-square" class="w-4 h-4 text-brand-600 dark:text-brand-400"></i>
+              <span>Explore Sample Tasks</span>
+            </button>
+          </div>
+
+          <div class="pt-4 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-500 dark:text-slate-400">
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="hard-drive" class="w-4 h-4 text-emerald-500"></i>
+              <span>Saved in your browser</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="brain-circuit" class="w-4 h-4 text-brand-500"></i>
+              <span>Smart Priority Engine</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <i data-lucide="calendar-days" class="w-4 h-4 text-amber-500"></i>
+              <span>Interactive Academic Calendar</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preview Card Mockup -->
+        <div class="lg:col-span-6">
+          <div class="glass-panel rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-glass p-5 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800 pb-4">
+              <div>
+                <p class="text-xs font-medium text-brand-600 dark:text-brand-400">What Should I Do First?</p>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Smart Priority Recommendation</h3>
+              </div>
+              <span id="lp-priority"></span>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="lp-course" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400"></span>
+                <span id="lp-est" class="text-xs text-slate-500 dark:text-slate-400"></span>
+              </div>
+              <p id="lp-title" class="font-semibold text-slate-900 dark:text-white text-sm"></p>
+              <p id="lp-why" class="text-xs text-slate-600 dark:text-slate-300"></p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3.5 rounded-xl bg-brand-50/70 dark:bg-brand-950/30 border border-brand-100 dark:border-brand-900/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Active Courses</p>
+                <p id="lp-courses" class="font-display font-bold text-xl text-slate-900 dark:text-white mt-0.5">0</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Due Soon</p>
+                <p id="lp-soon" class="font-display font-bold text-xl text-slate-900 dark:text-white mt-0.5">0</p>
+              </div>
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-100 dark:border-emerald-900/50">
+                <p class="text-xs text-slate-500 dark:text-slate-400">Completion</p>
+                <p id="lp-pct" class="font-display font-bold text-xl text-emerald-600 dark:text-emerald-400 mt-0.5">0</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature Highlights -->
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mt-16">
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="w-10 h-10 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3.5">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-semibold text-slate-900 dark:text-white text-sm mb-1.5">Smart Task Prioritizer</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Analyzes deadline proximity, urgency, and estimated effort to tell you exactly what to work on next.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="w-10 h-10 rounded-xl bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-3.5">
+            <i data-lucide="calendar" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-semibold text-slate-900 dark:text-white text-sm mb-1.5">Monthly & Weekly Calendar</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Spot busy exam weeks early with color-coded course badges and multi-deadline day indicators.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3.5">
+            <i data-lucide="book-open" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-semibold text-slate-900 dark:text-white text-sm mb-1.5">Course-Based Organization</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Group requirements by subject with custom course codes, color tags, and completion progress bars.</p>
+        </div>
+
+        <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft">
+          <div class="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3.5">
+            <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-semibold text-slate-900 dark:text-white text-sm mb-1.5">Balanced Analytics</h3>
+          <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">Visualize upcoming workload distribution and steady completion habits without stressful pressure.</p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 border-t border-slate-200/70 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <p>ScholarFlow Academic Productivity Platform • Designed for College Students</p>
+      <button onclick="enterWorkspace('dashboard')" class="text-brand-600 dark:text-brand-400 font-medium hover:underline">Go to App Workspace →</button>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       2. MAIN APPLICATION WORKSPACE (Sidebar + Topbar + Dynamic Views)
+  ====================================================================== -->
+  <div id="app-workspace" class="hidden min-h-screen flex bg-slate-50 dark:bg-slate-950">
+
+    <!-- Desktop Collapsible Sidebar -->
+    <aside id="desktop-sidebar" class="hidden lg:flex flex-col w-64 shrink-0 bg-white dark:bg-slate-900 border-r border-slate-200/80 dark:border-slate-800 transition-all duration-200 select-none">
+      <!-- Brand Header -->
+      <div class="h-16 px-4 flex items-center justify-between border-b border-slate-200/70 dark:border-slate-800">
+        <button onclick="showLandingPage()" class="flex items-center gap-2.5 overflow-hidden text-left group">
+          <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:bg-brand-700 transition">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <span class="sidebar-label font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white truncate">ScholarFlow</span>
+        </button>
+        <button onclick="toggleSidebarCollapse()" aria-label="Collapse sidebar" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i id="sidebar-collapse-icon" data-lucide="panel-left-close" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Quick Add CTA -->
+      <div class="p-3.5">
+        <button onclick="openTaskModal()" class="w-full py-2.5 px-3.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-medium text-sm shadow-sm shadow-brand-600/20 transition flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">New Academic Task</span>
+        </button>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="flex-1 px-3 space-y-1 overflow-y-auto" aria-label="Main Navigation">
+        <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Dashboard</span>
+        </button>
+        <button data-nav="tasks" onclick="navigateTo('tasks')" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <span class="flex flex-1 items-center gap-3 truncate">
+            <i data-lucide="check-square" class="w-4 h-4 shrink-0"></i>
+            <span class="sidebar-label truncate">My Tasks</span>
+          </span>
+          <span id="sidebar-pending-badge" class="sidebar-label px-2 py-0.5 text-xs rounded-full bg-brand-100 dark:bg-brand-900/60 text-brand-700 dark:text-brand-300 font-semibold">0</span>
+        </button>
+        <button data-nav="calendar" onclick="navigateTo('calendar')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="calendar-days" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Calendar</span>
+        </button>
+        <button data-nav="subjects" onclick="navigateTo('subjects')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Subjects</span>
+        </button>
+        <button data-nav="analytics" onclick="navigateTo('analytics')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Analytics</span>
+        </button>
+        <button data-nav="settings" onclick="navigateTo('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Settings</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Info -->
+      <div class="p-3.5 border-t border-slate-200/70 dark:border-slate-800">
+        <button onclick="showLandingPage()" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+          <span class="sidebar-label truncate">Overview / Landing</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0 pb-24 lg:pb-8">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-30 h-16 glass-panel border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Mobile Brand Icon -->
+          <button onclick="showLandingPage()" aria-label="Go to overview" class="lg:hidden w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </button>
+          <div class="min-w-0">
+            <h1 id="topbar-page-title" class="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-white truncate">Dashboard</h1>
+            <p id="live-datetime" class="text-xs text-slate-500 dark:text-slate-400 truncate">Loading date & time...</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Quick Add Button (Desktop/Tablet Topbar) -->
+          <button onclick="openTaskModal()" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Quick Add</span>
+          </button>
+
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="notif-bell-btn" onclick="toggleNotificationDrawer()" aria-label="Notifications" class="relative p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notif-badge" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
+            </button>
+
+            <!-- Notifications Dropdown -->
+            <div id="notif-dropdown" class="hidden fixed left-3 right-3 top-16 sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:w-96 mt-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                  <h3 class="font-semibold text-sm text-slate-900 dark:text-white">Academic Reminders</h3>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Smart alerts based on your schedule</p>
+                </div>
+                <button onclick="navigateTo('settings'); toggleNotificationDrawer();" class="text-xs text-brand-600 dark:text-brand-400 hover:underline font-medium">Preferences</button>
+              </div>
+              <div id="notif-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800/70">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+
+          <button onclick="navigateTo('settings')" aria-label="Settings" class="lg:hidden p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-200">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Theme Toggle -->
+          <button onclick="toggleTheme()" aria-label="Toggle dark mode" class="p-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/80 hover:bg-slate-200/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+            <i data-lucide="moon" class="w-5 h-5 dark:hidden"></i>
+            <i data-lucide="sun" class="w-5 h-5 hidden dark:block"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Workspace Pages Container -->
+      <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        <!-- ===============================================================
+             PAGE 1: DASHBOARD VIEW
+        ================================================================ -->
+        <section id="view-dashboard" class="space-y-6 view-transition">
+          <!-- Personalized Welcome Banner -->
+          <div class="rounded-2xl bg-gradient-to-r from-brand-600 via-brand-700 to-indigo-800 text-white p-6 sm:p-7 shadow-soft relative overflow-hidden">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div class="space-y-1.5">
+                <p id="welcome-greeting" class="text-brand-100 text-xs sm:text-sm font-medium">Welcome back, Student</p>
+                <h2 class="font-display font-bold text-xl sm:text-2xl tracking-tight">Stay on top of your academic goals today.</h2>
+                <p id="welcome-summary-text" class="text-brand-100/90 text-xs sm:text-sm max-w-xl">
+                  You have pending coursework to review. Focus on one priority task at a time.
+                </p>
+              </div>
+
+              <!-- Overall Completion Ring / Bar -->
+              <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 min-w-[210px] shrink-0">
+                <div class="flex items-center justify-between text-xs font-medium mb-2">
+                  <span class="text-brand-100">Overall Completion</span>
+                  <span id="dash-completion-pct" class="font-bold text-white text-sm">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                  <div id="dash-completion-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p id="dash-completion-sub" class="text-[11px] text-brand-100 mt-2">0 of 0 tasks completed</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Key Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
+            <div role="button" tabindex="0" onclick="filterTasksFromDashboard('all')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft hover:border-brand-300 dark:hover:border-brand-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Tasks</span>
+                <span class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <i data-lucide="layers" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="stat-total" class="font-display font-bold text-2xl text-slate-900 dark:text-white">0</p>
+            </div>
+
+            <div role="button" tabindex="0" onclick="filterTasksFromDashboard('pending')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft hover:border-brand-300 dark:hover:border-brand-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Pending</span>
+                <span class="p-1.5 rounded-lg bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400">
+                  <i data-lucide="clock" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="stat-pending" class="font-display font-bold text-2xl text-brand-600 dark:text-brand-400">0</p>
+            </div>
+
+            <div role="button" tabindex="0" onclick="filterTasksFromDashboard('dueToday')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft hover:border-amber-300 dark:hover:border-amber-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Due Today</span>
+                <span class="p-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400">
+                  <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="stat-due-today" class="font-display font-bold text-2xl text-amber-600 dark:text-amber-400">0</p>
+            </div>
+
+            <div role="button" tabindex="0" onclick="filterTasksFromDashboard('overdue')" class="cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft hover:border-rose-300 dark:hover:border-rose-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Overdue</span>
+                <span class="p-1.5 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400">
+                  <i data-lucide="alert-circle" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="stat-overdue" class="font-display font-bold text-2xl text-rose-600 dark:text-rose-400">0</p>
+            </div>
+
+            <div role="button" tabindex="0" onclick="filterTasksFromDashboard('completed')" class="col-span-2 sm:col-span-1 cursor-pointer p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-soft hover:border-emerald-300 dark:hover:border-emerald-700 transition">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Completed</span>
+                <span class="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </span>
+              </div>
+              <p id="stat-completed" class="font-display font-bold text-2xl text-emerald-600 dark:text-emerald-400">0</p>
+            </div>
+          </div>
+
+          <!-- Smart Recommendations ("What should I do first?") + Upcoming Deadlines -->
+          <div class="grid lg:grid-cols-12 gap-6">
+            <!-- Left 7 cols: Smart Priority Engine -->
+            <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5 sm:p-6 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400 flex items-center justify-center">
+                      <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                      <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">What Should I Do First?</h3>
+                      <p class="text-xs text-slate-500 dark:text-slate-400">Ranked by deadline proximity, priority, and effort</p>
+                    </div>
+                  </div>
+                  <button id="reset-override-btn" onclick="clearPinnedRecommendation()" class="hidden text-xs font-medium text-brand-600 dark:text-brand-400 hover:underline">
+                    Reset Manual Pin
+                  </button>
+                </div>
+
+                <div id="smart-recommendations-list" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                <span>Prefer a different order? Pin any task to override.</span>
+                <button onclick="navigateTo('tasks')" class="text-brand-600 dark:text-brand-400 font-semibold hover:underline">View All Tasks →</button>
+              </div>
+            </div>
+
+            <!-- Right 5 cols: Upcoming Deadlines & Course Progress -->
+            <div class="lg:col-span-5 space-y-6">
+              <!-- Upcoming Deadlines -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Upcoming Deadlines</h3>
+                  <button onclick="navigateTo('calendar')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Calendar</button>
+                </div>
+                <div id="dash-upcoming-list" class="space-y-3">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- Subject Snapshot -->
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5 sm:p-6">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">Subject Progress</h3>
+                  <button onclick="navigateTo('subjects')" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">Manage</button>
+                </div>
+                <div id="dash-subjects-list" class="space-y-3.5">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 2: MY TASKS VIEW
+        ================================================================ -->
+        <section id="view-tasks" class="hidden space-y-5 view-transition">
+          <!-- Top Search, Filter, and Sort Controls -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-4 sm:p-5 space-y-4">
+            <div class="flex flex-col md:flex-row gap-3">
+              <!-- Search Bar -->
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input id="task-search-input" type="text" placeholder="Search tasks by title, description, or course..." oninput="renderTasksView()" class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 transition" />
+              </div>
+
+              <!-- Add Task CTA -->
+              <button onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add Task</span>
+              </button>
+            </div>
+
+            <!-- Filter & Sort Dropdowns -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              <select id="filter-status" onchange="renderTasksView()" aria-label="Filter by status" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Status: All</option>
+                <option value="open">Not Completed</option>
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+                <option value="overdue">Overdue Only</option>
+                <option value="dueToday">Due Today</option>
+              </select>
+
+              <select id="filter-subject" onchange="renderTasksView()" aria-label="Filter by subject" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Subject: All Courses</option>
+              </select>
+
+              <select id="filter-category" onchange="renderTasksView()" aria-label="Filter by category" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Category: All</option>
+                <option value="Assignments">Assignments</option>
+                <option value="Quizzes">Quizzes</option>
+                <option value="Examinations">Examinations</option>
+                <option value="Projects">Projects</option>
+                <option value="Reports">Reports</option>
+                <option value="Group activities">Group activities</option>
+                <option value="Personal tasks">Personal tasks</option>
+                <option value="Others">Others</option>
+              </select>
+
+              <select id="filter-priority" onchange="renderTasksView()" aria-label="Filter by priority" class="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="all">Priority: All</option>
+                <option value="Urgent">Urgent (Red)</option>
+                <option value="High">High (Orange)</option>
+                <option value="Medium">Medium (Yellow)</option>
+                <option value="Low">Low (Green)</option>
+              </select>
+
+              <select id="sort-tasks" onchange="renderTasksView()" aria-label="Sort tasks" class="col-span-2 sm:col-span-1 px-3 py-2 rounded-xl bg-brand-50/70 dark:bg-brand-950/50 border border-brand-200 dark:border-brand-800 text-xs font-semibold text-brand-700 dark:text-brand-300 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="nearest">Sort: Nearest Deadline</option>
+                <option value="farthest">Sort: Farthest Deadline</option>
+                <option value="highestPriority">Sort: Highest Priority</option>
+                <option value="lowestPriority">Sort: Lowest Priority</option>
+                <option value="recent">Sort: Recently Added</option>
+                <option value="subject">Sort: Subject / Course</option>
+                <option value="category">Sort: Task Category</option>
+                <option value="status">Sort: Completion Status</option>
+                <option value="alpha">Sort: Alphabetical (A–Z)</option>
+              </select>
+            </div>
+
+            <!-- Active Filter Bar -->
+            <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-1">
+              <span id="tasks-count-label">Showing 0 tasks</span>
+              <button onclick="resetTaskFilters()" class="text-brand-600 dark:text-brand-400 font-medium hover:underline">Reset Filters</button>
+            </div>
+          </div>
+
+          <!-- Task List Container -->
+          <div id="tasks-list-container" class="space-y-3">
+            <!-- Rendered dynamically -->
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 3: ACADEMIC CALENDAR VIEW
+        ================================================================ -->
+        <section id="view-calendar" class="hidden space-y-5 view-transition">
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-4 sm:p-6">
+            <!-- Calendar Toolbar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/70 dark:border-slate-800">
+              <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-3">
+                <button onclick="changeCalendarPeriod(-1)" aria-label="Previous period" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <h2 id="calendar-period-label" class="font-display font-bold text-lg text-slate-900 dark:text-white flex-1 sm:flex-none min-w-0 sm:min-w-[170px] text-center">December 2026</h2>
+                <button onclick="changeCalendarPeriod(1)" aria-label="Next period" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+                <button onclick="goToTodayCalendar()" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition">Today</button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+                  <button id="cal-mode-month" onclick="setCalendarMode('month')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Monthly</button>
+                  <button id="cal-mode-week" onclick="setCalendarMode('week')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Weekly</button>
+                </div>
+                <button onclick="openTaskModal()" class="px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  <span>Add Deadline</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Urgent</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span> High</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Medium</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Low</span>
+              <span class="ml-auto text-[11px]">Select a date to see or add its tasks</span>
+            </div>
+
+            <!-- Calendar Grid -->
+            <div id="calendar-grid-wrapper" class="mt-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Selected Day Agenda Panel -->
+          <div id="calendar-day-agenda" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 id="calendar-selected-date-title" class="font-display font-bold text-base text-slate-900 dark:text-white">Tasks on Selected Date</h3>
+              <button id="calendar-add-on-date-btn" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">+ Add Task Here</button>
+            </div>
+            <div id="calendar-selected-date-tasks" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 4: SUBJECTS MANAGEMENT VIEW
+        ================================================================ -->
+        <section id="view-subjects" class="hidden space-y-6 view-transition">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+            <div>
+              <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">Enrolled Academic Subjects</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Organize coursework by subject and click any course to filter its tasks.</p>
+            </div>
+            <button onclick="openSubjectModal()" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2 shrink-0">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Add Subject</span>
+            </button>
+          </div>
+
+          <div id="subjects-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 5: PRODUCTIVITY ANALYTICS VIEW
+        ================================================================ -->
+        <section id="view-analytics" class="hidden space-y-6 view-transition">
+          <!-- Encouraging Banner -->
+          <div class="rounded-2xl bg-lavender-50 dark:bg-slate-900 border border-brand-200/70 dark:border-slate-800 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Healthy Academic Momentum</h2>
+                <p id="analytics-encouragement" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                  Steady, manageable progress beats last-minute cramming. Here is how your workload looks right now.
+                </p>
+              </div>
+            </div>
+            <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-right shrink-0">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Completion Rate</p>
+              <p id="analytics-rate-badge" class="font-display font-bold text-lg text-brand-600 dark:text-brand-400">0%</p>
+            </div>
+          </div>
+
+          <!-- Charts Grid -->
+          <div class="grid lg:grid-cols-2 gap-6">
+            <!-- Chart 1: Completed vs Pending -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-1">Task Status Breakdown</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Completed vs. In Progress vs. Pending tasks</p>
+              <div class="h-64 relative">
+                <canvas id="chart-status"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 2: Task Completion by Subject -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-1">Workload by Subject</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Completed and remaining tasks across your courses</p>
+              <div class="h-64 relative">
+                <canvas id="chart-subjects"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 3: Upcoming 7-Day Workload Distribution -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-1">Upcoming 7-Day Workload</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Number of due tasks scheduled over the next week</p>
+              <div class="h-64 relative">
+                <canvas id="chart-upcoming"></canvas>
+              </div>
+            </div>
+
+            <!-- Chart 4: Weekly Activity & Category Distribution -->
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-5">
+              <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white mb-1">Tasks by Category</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Distribution across assignments, exams, quizzes, and projects</p>
+              <div class="h-64 relative">
+                <canvas id="chart-categories"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 6: SETTINGS & PERSONALIZATION VIEW
+        ================================================================ -->
+        <section id="view-settings" class="hidden max-w-3xl space-y-6 view-transition">
+          <!-- Profile Personalization -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-6 space-y-4">
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Student Profile & Appearance</h2>
+            <div class="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label for="setting-student-name" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Display Name</label>
+                <input id="setting-student-name" type="text" placeholder="e.g., Alex Rivera" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+              <div>
+                <label for="setting-semester" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">Academic Term / Program</label>
+                <input id="setting-semester" type="text" placeholder="e.g., BS Computer Science • 1st Sem" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+              <div>
+                <p class="text-sm font-medium text-slate-900 dark:text-white">Dark Mode Theme</p>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Switch between light and dark interface palettes</p>
+              </div>
+              <button onclick="toggleTheme()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                Toggle Theme
+              </button>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="saveProfileSettings()" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+                Save Profile Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- Reminder Preferences -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-6 space-y-4">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">In-App Reminder Preferences</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Choose which academic alerts appear in your notification center.</p>
+            </div>
+
+            <div class="space-y-3 divide-y divide-slate-100 dark:divide-slate-800">
+              <label class="flex items-center justify-between pt-2 cursor-pointer">
+                <span class="text-sm text-slate-700 dark:text-slate-200">Overdue assignment alerts</span>
+                <input id="pref-overdue" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-brand-600 rounded" />
+              </label>
+              <label class="flex items-center justify-between pt-3 cursor-pointer">
+                <span class="text-sm text-slate-700 dark:text-slate-200">Tasks due today</span>
+                <input id="pref-due-today" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-brand-600 rounded" />
+              </label>
+              <label class="flex items-center justify-between pt-3 cursor-pointer">
+                <span class="text-sm text-slate-700 dark:text-slate-200">Upcoming deadlines (within 48 hours)</span>
+                <input id="pref-upcoming" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-brand-600 rounded" />
+              </label>
+              <label class="flex items-center justify-between pt-3 cursor-pointer">
+                <span class="text-sm text-slate-700 dark:text-slate-200">Urgent & High-priority task highlights</span>
+                <input id="pref-high-priority" type="checkbox" onchange="saveNotificationPrefs()" class="w-4 h-4 accent-brand-600 rounded" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Data Management (Reset / Clear Sample Data) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-soft p-6 space-y-4">
+            <div>
+              <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Workspace Data Management</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">All tasks and subjects are saved automatically in this browser on this device. They do not sync to other devices.</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+              <button onclick="confirmAction('Reset to Sample Data?', 'This will replace your current tasks and subjects with the default college demonstration dataset.', resetToSampleData)" class="px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 dark:hover:bg-brand-900/70 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-800 text-xs font-semibold transition flex items-center gap-2">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                <span>Restore Sample Demo Data</span>
+              </button>
+
+              <button onclick="confirmAction('Clear All Tasks?', 'Are you sure you want to delete all tasks so you can start from scratch? Your subjects will remain.', clearAllTasksOnly)" class="px-4 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-semibold transition flex items-center gap-2">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>Delete All Tasks</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Floating Bottom Navigation Bar -->
+    <nav aria-label="Mobile Navigation" class="lg:hidden fixed bottom-3 left-3 right-3 z-40 glass-panel border border-slate-200/90 dark:border-slate-800 rounded-2xl shadow-xl px-2 py-1.5 flex items-center justify-around">
+      <button data-nav="dashboard" onclick="navigateTo('dashboard')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-[11px] font-medium transition">
+        <i data-lucide="layout-dashboard" class="w-5 h-5 mb-0.5"></i>
+        <span>Home</span>
+      </button>
+      <button data-nav="tasks" onclick="navigateTo('tasks')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-[11px] font-medium transition">
+        <i data-lucide="check-square" class="w-5 h-5 mb-0.5"></i>
+        <span>Tasks</span>
+      </button>
+
+      <!-- Floating Center Quick-Add Button -->
+      <button onclick="openTaskModal()" aria-label="Add new task" class="w-12 h-12 -mt-6 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white shadow-lg shadow-brand-600/30 flex items-center justify-center transition active:scale-95">
+        <i data-lucide="plus" class="w-6 h-6"></i>
+      </button>
+
+      <button data-nav="calendar" onclick="navigateTo('calendar')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-[11px] font-medium transition">
+        <i data-lucide="calendar-days" class="w-5 h-5 mb-0.5"></i>
+        <span>Calendar</span>
+      </button>
+      <button data-nav="subjects" onclick="navigateTo('subjects')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-[11px] font-medium transition">
+        <i data-lucide="book-open" class="w-5 h-5 mb-0.5"></i>
+        <span>Courses</span>
+      </button>
+      <button data-nav="analytics" onclick="navigateTo('analytics')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-xl text-[11px] font-medium transition">
+        <i data-lucide="pie-chart" class="w-5 h-5 mb-0.5"></i>
+        <span>Stats</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: CREATE / EDIT TASK MODAL
+  ====================================================================== -->
+  <div id="task-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="task-modal-title" class="font-display font-bold text-lg text-slate-900 dark:text-white">Create New Task</h3>
+        <button onclick="closeTaskModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="task-form" onsubmit="handleTaskFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="task-id-input" />
+
+        <div>
+          <label for="task-title-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Task Title <span class="text-rose-500">*</span></label>
+          <input id="task-title-input" type="text" required maxlength="120" placeholder="e.g., Database Normalization Lab Report" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="task-subject-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject / Course <span class="text-rose-500">*</span></label>
+            <select id="task-subject-input" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+
+          <div>
+            <label for="task-category-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Category</label>
+            <select id="task-category-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Assignments">Assignments</option>
+              <option value="Quizzes">Quizzes</option>
+              <option value="Examinations">Examinations</option>
+              <option value="Projects">Projects</option>
+              <option value="Reports">Reports</option>
+              <option value="Group activities">Group activities</option>
+              <option value="Personal tasks">Personal tasks</option>
+              <option value="Others">Others</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="task-due-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Due Date & Time <span class="text-rose-500">*</span></label>
+            <input id="task-due-input" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <label for="task-est-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Estimated Time (Hours)</label>
+            <input id="task-est-input" type="number" step="0.5" min="0.5" max="100" value="1.5" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="task-priority-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Priority Level</label>
+            <select id="task-priority-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Urgent">Urgent — Red (Immediate)</option>
+              <option value="High">High — Orange (Important)</option>
+              <option value="Medium" selected>Medium — Yellow (Moderate)</option>
+              <option value="Low">Low — Green (Flexible)</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="task-status-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Status</label>
+            <select id="task-status-input" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="task-desc-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Description / Notes</label>
+          <textarea id="task-desc-input" rows="3" maxlength="500" placeholder="Add rubric details, chapter coverage, or submission links..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeTaskModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: CREATE / EDIT SUBJECT MODAL
+  ====================================================================== -->
+  <div id="subject-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="subject-modal-title" class="font-display font-bold text-lg text-slate-900 dark:text-white">Add Academic Subject</h3>
+        <button onclick="closeSubjectModal()" aria-label="Close modal" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="subject-form" onsubmit="handleSubjectFormSubmit(event)" class="p-6 space-y-4">
+        <input type="hidden" id="subject-id-input" />
+
+        <div>
+          <label for="subject-code-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Course Code <span class="text-rose-500">*</span></label>
+          <input id="subject-code-input" type="text" required maxlength="20" placeholder="e.g., CS 201" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div>
+          <label for="subject-name-input" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Subject Name <span class="text-rose-500">*</span></label>
+          <input id="subject-name-input" type="text" required maxlength="80" placeholder="e.g., Data Structures & Algorithms" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Course Accent Color</label>
+          <div id="subject-color-picker" class="flex flex-wrap gap-2.5">
+            <!-- Color swatches injected via JS -->
+          </div>
+          <input type="hidden" id="subject-color-input" value="#4f46e5" />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-3">
+          <button type="button" onclick="closeSubjectModal()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: CUSTOM CONFIRMATION DIALOG (Replaces browser confirm())
+  ====================================================================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-[60] bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="font-display font-bold text-base text-slate-900 dark:text-white">Confirm Action</h3>
+          <p id="confirm-modal-message" class="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition">Cancel</button>
+        <button id="confirm-modal-accept-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT (State, Persistence, Smart Engine, Charts, UI)
+  ====================================================================== -->
+  <script src="js/app.js"></script>
+</body>
+</html>

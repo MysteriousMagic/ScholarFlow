@@ -21,3 +21,5 @@ will have no effect; write your own rule at the bottom of style.css instead.
 YOUR DATA
 Tasks are saved in your browser on this device. Clearing browser data erases
 them. Moving the folder or switching browsers may start you with a fresh list.
+
+Hosted with GitHub Pages.
